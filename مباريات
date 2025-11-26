@@ -1,0 +1,43 @@
+// Base64 decoder (browser-safe)
+function decodeBase64(encoded) {
+    if (!encoded || typeof encoded !== "string") {
+        throw new TypeError("Encoded value must be a non-empty string");
+    }
+
+    // Browser: use atob
+    if (typeof atob === "function") {
+        try {
+            return atob(encoded);
+        } catch (err) {}
+    }
+
+    // Node fallback for GitHub testing
+    if (typeof Buffer === "function" && Buffer.from) {
+        return Buffer.from(encoded, "base64").toString("utf8");
+    }
+
+    throw new Error("No base64 decoding available");
+}
+
+// URL validator
+function validateHttpsUrl(value) {
+    try {
+        const url = new URL(value);
+        if (url.protocol !== "https:") {
+            throw new Error("URL must use https");
+        }
+        return url.toString();
+    } catch (err) {
+        throw new Error("Invalid URL: " + err.message);
+    }
+}
+
+// FINAL function used by Blogger
+function getStream() {
+    const encoded =
+        (typeof window !== "undefined" && window.__STREAM_URL_BASE64) ||
+        "aHR0cHM6Ly9saXZlMjYueWFsbGEtc3BvcnQub25saW5lL2NodHYvY2gxLnBocA==";
+
+    const decoded = decodeBase64(encoded).trim();
+    return validateHttpsUrl(decoded);
+}
